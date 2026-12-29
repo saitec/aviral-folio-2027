@@ -1,0 +1,5 @@
+// A small server for the site folder: node tools/serve.mjs, then open http://localhost:4173
+import { createServer } from "node:http"; import { readFile } from "node:fs/promises"; import { extname, join, normalize } from "node:path"; import { fileURLToPath } from "node:url";
+const root = fileURLToPath(new URL("../site/", import.meta.url)), T = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".jpg": "image/jpeg" };
+export const serve = (port = 0) => new Promise((ok) => { const s = createServer(async (q, r) => { const p = normalize(decodeURIComponent(new URL(q.url, "http://x").pathname)); try { const f = await readFile(join(root, p === "/" ? "index.html" : p)); r.writeHead(200, { "content-type": T[extname(p)] ?? "text/html" }); r.end(f); } catch { r.writeHead(404); r.end(); } }).listen(port, "127.0.0.1", () => ok({ url: `http://127.0.0.1:${s.address().port}/`, close: () => s.close() })); });
+if (process.argv[1] === fileURLToPath(import.meta.url)) console.log((await serve(4173)).url);
